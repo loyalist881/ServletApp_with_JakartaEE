@@ -1,5 +1,6 @@
 package com.example.servlet;
 
+import com.example.config.AppConfig;
 import com.example.controller.PostController;
 import com.example.repository.PostRepository;
 import com.example.service.PostService;
@@ -7,12 +8,13 @@ import com.example.service.PostService;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MainServlet extends HttpServlet {
-    private PostController controller;
     private final Map<String, Map<String, Handler>> handlers = new ConcurrentHashMap<>();
     private static final String GET = "GET";
     private static final String POST = "POST";
@@ -26,9 +28,8 @@ public class MainServlet extends HttpServlet {
 
     @Override
     public void init() {
-        final var repository = new PostRepository();
-        final var service = new PostService(repository);
-        controller = new PostController(service);
+        final var context = new AnnotationConfigApplicationContext(AppConfig.class);
+        final var controller = context.getBean(PostController.class);
         addHandler(GET, PATH, new Handler() {
             @Override
             public void handle(HttpServletRequest req, HttpServletResponse resp) throws IOException {
